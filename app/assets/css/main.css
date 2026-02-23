@@ -1,0 +1,43 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+/* @tailwind base;
+@tailwind components;
+@tailwind utilities; */
+
+
+@layer base {
+
+ html, body {
+   
+    font-family: 'Kode Mono', monospace;
+    @apply text-black dark:text-white;
+  }
+
+  /* 1. Títulos: Tamanhos e Pesos */
+  h1 {
+    @apply text-4xl font-extrabold mb-6;
+  }
+
+  h2 {
+    @apply text-3xl font-bold mb-4;
+  }
+
+  h3 {
+    @apply text-2xl font-semibold mb-3;
+  }
+
+  h4 {
+    @apply text-xl font-medium mb-2;
+  }
+
+  ul {
+    @apply list-none list-inside mb-4 ml-4;
+  }
+
+  ol {
+    @apply list-decimal list-inside mb-4 ml-4;
+  }
+
+
+}
