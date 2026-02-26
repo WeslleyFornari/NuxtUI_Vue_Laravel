@@ -71,10 +71,10 @@ const modalSe = ref(false)
 const globalFilter = ref('')
 
 const sorting = ref([
-  {
-    id: 'id',
-    desc: false
-  }
+    {
+        id: 'id',
+        desc: false
+    }
 ])
 
 useHead({
@@ -170,6 +170,7 @@ const columns: TableColumn<User>[] = [
                     {
                         label: 'Editar',
                         icon: 'i-lucide-pencil',
+                        to: `/users/edit-${id}`
                     }
                 ],
                 [
@@ -206,8 +207,9 @@ const columns: TableColumn<User>[] = [
 const auth = useAuth()
 const toast = useToast()
 const page = ref(1)
+const csrf = useAuth()
 
-const { data: users, pending, error, status } = await useLazyFetch<any>(
+const { data: users, pending, error, status, refresh } = await useLazyFetch<any>(
     () => `${backend.public.apiBase}/users?page=${page.value}`,
     {
         key: 'users',
@@ -240,18 +242,13 @@ watch(error, (newErr: any) => {
     }
 }, { immediate: false })
 
-const excluirUsuario = async (id: number | string) => {
-    try {
-        await $fetch(`${backend.public.apiBase}/destroy/${id}`, {
-            method: 'DELETE',
-        })
-    } catch (error) {
-        console.error("Erro ao excluir:", error)
-    }
-}
 
-const swalDeletar = (id: number | string) => {
-    Swal.fire({
+
+
+// Swal deletar
+async function swalDeletar(id: number | string) {
+
+    const result = await Swal.fire({
         title: "Apagar",
         text: "Deseja apagar o registro?",
         icon: "warning",
@@ -259,13 +256,39 @@ const swalDeletar = (id: number | string) => {
         showCancelButton: true,
         confirmButtonText: "Sim, excluir!",
         cancelButtonText: "Cancelar"
-    }).then((result: any) => {
-        if (result.isConfirmed) {
-            excluirUsuario(id)
-            Swal.fire("Excluído!", "O registro foi removido.", "success")
-            window.location.reload()
+    });
+
+    // 2. Se o usuário clicou em "Sim"
+    if (result.isConfirmed) {
+        try {
+
+            await csrf.generateToken()
+            const token = useCookie('XSRF-TOKEN')
+
+            const response = await $fetch<{ message: string }>(`${backend.public.apiBase}/users/delete/${id}`, {
+                method: 'DELETE',
+                credentials: 'include',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-XSRF-TOKEN': token.value
+                }
+            });
+            
+            await Swal.fire({
+                title: "Sucesso!",
+                text: response.message,
+                icon: "success"
+            });
+
+            await refresh();
+
+        } catch (error) {
+            // Se o servidor retornar erro (ex: 500 ou 404), cai aqui
+            console.error("Erro ao excluir:", error);
+            Swal.fire("Erro!", "Não foi possível excluir o usuário no servidor.", "error");
         }
-    })
+    }
 }
 
 const query = ref('')

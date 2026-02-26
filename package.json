@@ -18,7 +18,8 @@
     "nuxt": "^4.3.0",
     "sweetalert2": "^11.26.18",
     "tailwindcss": "^4.1.18",
-    "valibot": "^1.2.0"
+    "valibot": "^1.2.0",
+    "vue-advanced-cropper": "^2.8.9"
   },
   "devDependencies": {
     "@nuxt/eslint": "^1.13.0",

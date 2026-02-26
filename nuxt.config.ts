@@ -16,6 +16,13 @@ export default defineNuxtConfig({
     fallback: 'light',
     classSuffix: '', // Importante para Tailwind v4
   },
+  nitro: {
+    routeRules: {
+      // Isso cria um túnel: o Nuxt (:3000) busca a foto no Laravel (:8000) 
+      // e entrega para o navegador como se fosse dele. Adeus CORS!
+      '/storage/**': { proxy: 'http://localhost:8000/storage/**' }
+    }
+  },
 
   // googleFonts: {
   //   families: {
@@ -48,8 +55,14 @@ export default defineNuxtConfig({
     head: {
       script: [
         {
-          // src: 'https://cdn.jsdelivr.net/npm/sweetalert2@11',
+          //  src: 'https://unpkg.com/vue-advanced-cropper@^2.0.0/dist/index.umd.js',
           defer: true
+        }
+      ],
+      link: [
+        { 
+          rel: 'stylesheet', 
+          // href: 'https://unpkg.com/vue-advanced-cropper@^2.0.0/dist/style.css' 
         }
       ]
     }

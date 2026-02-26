@@ -23,4 +23,11 @@ export default defineNuxtPlugin(async (nuxtApp) => {
       auth.user = null
     }
   }
+
+  // ✅ ADICIONE: Retorna promise resolvida para o Nuxt esperar
+    return {
+        provide: {
+            auth: auth
+        }
+    }
 })

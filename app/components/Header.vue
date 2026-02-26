@@ -7,10 +7,8 @@
       <ClientOnly>
          <template v-if="auth.isLoggedIn">
             <div class="flex items-center gap-4">
-               <span class="text-sm font-medium text-white">
-                  {{ auth.user?.name }}
-               </span>
-               <Avatar :photo="auth.user?.avatar" />
+               <ULink :to="`/users/dados_pessoais-${auth.user?.id}`" class="text-sm font-medium text-white"> {{ auth.user?.name }} </ULink>
+               <Avatar :photo="auth.user?.avatar ? auth.user.avatar : defaultAvatar" />
             </div>
          </template>
 

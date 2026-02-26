@@ -1,24 +1,33 @@
 <template>
-    <div class="flex justify-center items-center">
-        {{ user.name }} - {{ user.email }} - {{ formatDateTime(user.created_at) }}
+    <div class="flex justify-center items-center mt-10">
+
+        <div v-if="user">
+          <p>PAGINA DE VISUALIZAÇÃO</p>
+
+            {{ user.name }} - {{ user.email }} - {{ formatDateTime(user.created_at) }}
+        </div>
+        
+        <div v-else>
+            Usuário não encontrado
+        </div>
     </div>
 </template>
 
 <script setup>
 
-const { data: users } = useNuxtData('users') //Dados em Cache
+const { data: users } = useNuxtData('users')
 
 const route = useRoute();
-const { data: user } = useLazyFetch(`http://localhost:8000/api/users/${route.params.id}`, {
-  key: `user-${route.params.id}`,
+const backend = useRuntimeConfig()
 
-  default () {
-    return null
-    // return users.value.find(user => user.id === route.params.id)
-  },
+const { data: user } = useLazyFetch(`${backend.public.apiBase}/users/${route.params.id}/show`,
+ {
+  key: `user-show-${route.params.id}`,
+  credentials: 'include',
+
 })
 
-    console.log(route.params);
+   console.log('Parametros', route.params);
    console.log(route.query);
 </script>
 
